@@ -76,10 +76,10 @@ def bench(runs=20):
             rows.setdefault(a, []).extend(rs)
     n_exp = len(experiments)
     lines += ["", "## Running the experiment", "",
-              f"{n_exp} experiments x {runs} replays, {HORIZON:,} requests each (the chosen prompt serves once the test "
-              "ends). Shortfall: score lost against the best prompt, per 1,000 requests.", "",
-              "| Strategy | Chose a prompt within 1 point of the best | Decided before the horizon | Median requests to decide | "
-              "Mean shortfall per 1,000 requests |", "|---|---|---|---|---|"]
+              (f"{n_exp} experiments x {runs} replays, {HORIZON:,} requests each (the chosen prompt serves once the test "
+              "ends). Shortfall: score lost against the best prompt, per 1,000 requests."), "",
+              ("| Strategy | Chose a prompt within 1 point of the best | Decided before the horizon | Median requests to decide | "
+              "Mean shortfall per 1,000 requests |"), "|---|---|---|---|---|"]
     table = []
     for label, rs in rows.items():
         decided = [r["requests"] for r in rs if r.get("state") == "decided"]

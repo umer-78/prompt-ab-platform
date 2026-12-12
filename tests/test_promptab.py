@@ -44,7 +44,7 @@ def test_thompson_serves_the_better_prompt_more_and_loses_less():
 
 
 def test_identical_prompts_are_rarely_dropped():
-    names, s = synthetic([0.7])
+    _names, s = synthetic([0.7])
     same = np.repeat(s, 4, 0)
     for allocation in ("uniform", "thompson"):
         drops = np.mean([replay([f"v{i}" for i in range(4)], same, allocation, seed, tolerance=0.0)["dropped"] > 0
