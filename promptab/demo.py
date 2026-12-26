@@ -1,4 +1,4 @@
-"""python -m promptab.demo   write the live demo's data (docs/data.json): results/summary.json, plus every
+"""python -m promptab demo   write the live demo's data (docs/data.json): results/summary.json, plus every
 experiment's prompt variants with their score distributions over the questions all of them answered.
 A replay draws a question per request and scores the variant it serves, so that distribution is all
 the page's in-browser experiment needs (F1 scores are binned to 0.05; accuracies are exact)."""
@@ -6,14 +6,15 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from . import data
+from . import data, replay
 from .replay import matrix
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def build(out=ROOT / "docs"):
-    summary = json.loads((ROOT / "results" / "summary.json").read_text())
+def build(out=None):
+    out = out or ROOT / "docs"
+    summary = json.loads((replay.RESULTS / "summary.json").read_text())
     experiments = []
     for name, e in sorted(data.load().items()):
         names, m = matrix(e)
@@ -27,6 +28,3 @@ def build(out=ROOT / "docs"):
     (out / "data.json").write_text(json.dumps({"summary": summary, "experiments": experiments}, indent=1))
     print(f"wrote {out / 'data.json'}: {len(experiments)} experiments")
 
-
-if __name__ == "__main__":
-    build()

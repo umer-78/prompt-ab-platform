@@ -77,7 +77,7 @@ def load():
         base, local = f"{BUCKET}/{urllib.parse.quote(run, safe='')}", cache_dir() / urllib.parse.quote(run, safe="")
         return run, get_json(f"{base}/run_spec.json", local / "spec.json"), get_json(f"{base}/display_predictions.json", local / "p.json")
 
-    out = {}
+    out: dict[str, dict] = {}
     order = list(VARIANTS.values())
     with ThreadPoolExecutor(8) as pool:          # the default first, so a duplicate of it is what gets dropped
         for run, spec, preds in sorted(pool.map(fetch, wanted), key=lambda r: (r[0].split(",")[0], order.index(parse(r[0])[2]))):
