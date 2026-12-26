@@ -3,6 +3,10 @@
 GET  /experiments/<name>/assign    {"variant", "version", "template"} for one request
 POST /experiments/<name>/score     {"variant", "score"}: how that request went, 0 to 1
 GET  /experiments/<name>           variants, scores, drops, winner
+
+With a state file, every experiment is saved after each check (every 50 scores), so a restart
+carries on where it stopped. An experiment whose prompts were edited starts again: its old
+scores belong to other text.
 """
 import json
 import threading
@@ -23,8 +27,30 @@ def load(config):
     return out
 
 
-def make_server(experiments, host="127.0.0.1", port=8000):
+def versions(prompts):
+    return {name: p.version for name, p in prompts.items()}
+
+
+def save(experiments, path):
+    state = {name: {"versions": versions(prompts), "experiment": ex.snapshot()} for name, (ex, prompts) in experiments.items()}
+    tmp = Path(path).with_suffix(".tmp")
+    tmp.write_text(json.dumps(state))
+    tmp.replace(path)                                # all or nothing, so a crash can't leave half a file
+
+
+def resume(experiments, path):
+    """Puts back the saved experiments; returns the names of those that carry on."""
+    saved = json.loads(Path(path).read_text()) if Path(path).exists() else {}
+    same = [name for name, (_, prompts) in experiments.items() if name in saved and saved[name]["versions"] == versions(prompts)]
+    for name in same:
+        experiments[name][0].restore(saved[name]["experiment"])
+    return same
+
+
+def make_server(experiments, host="127.0.0.1", port=8000, state_path=None):
     lock = threading.Lock()
+    if state_path:
+        resume(experiments, state_path)
 
     class Handler(BaseHTTPRequestHandler):
         def send(self, code, body):
@@ -49,7 +75,10 @@ def make_server(experiments, host="127.0.0.1", port=8000):
                         return self.send(200, {"variant": p.name, "version": p.version, "template": p.template})
                     if (method, action) == ("POST", "score"):
                         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+                        was = ex.state
                         ex.record(body["variant"], float(body["score"]))
+                        if state_path and (ex.seen % ex.check_every == 0 or ex.state != was):
+                            save(experiments, state_path)
                         return self.send(200, ex.status())
             except (KeyError, ValueError, TypeError) as e:
                 return self.send(400, {"error": f"{type(e).__name__}: {e}"})

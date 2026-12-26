@@ -71,7 +71,7 @@ class Experiment:
     max_requests: int = 20_000
     seed: int = 0
     state: str = "running"          # running, decided or ended
-    winner: str = None
+    winner: str | None = None
     seen: int = 0
     log: list = field(default_factory=list)
 
@@ -81,6 +81,16 @@ class Experiment:
         self.alive = np.ones(k, bool)
         self.rng = np.random.default_rng(self.seed)
         self.queue = []
+
+    def snapshot(self):
+        """Everything a restart needs, as plain JSON."""
+        return {"state": self.state, "winner": self.winner, "seen": self.seen, "log": self.log, "variants": self.variants,
+                "counts": self.counts.tolist(), "alive": self.alive.tolist(), "rng": self.rng.bit_generator.state}
+
+    def restore(self, saved):
+        self.state, self.winner, self.seen, self.log = saved["state"], saved["winner"], saved["seen"], saved["log"]
+        self.counts, self.alive = np.array(saved["counts"], float), np.array(saved["alive"], bool)
+        self.rng.bit_generator.state = saved["rng"]
 
     def draw(self, n):
         """n assignments (variant indices) from the current state."""
