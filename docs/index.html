@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en" data-scene="bandit" data-look="schibsted" data-hero="left" data-card="brutal" data-motif="dots" data-backdrop="motes" data-world="swiss">
+<html lang="en" data-scene="bandit" data-look="schibsted" data-hero="left" data-card="brutal" data-motif="dots" data-backdrop="motes" data-world="swiss" data-live>
 <head>
   <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Prompt A/B Platform · Umer Hashmi</title>
-  <meta name="description" content="Prompt experiments on live traffic with Thompson sampling and an always-valid test: run one in your browser on HELM&#x27;s recorded prompt-format ablations.">
+  <meta name="description" content="The same AI model went from 12% right to 76% with different words around the question. Race five prompts on live traffic, watch the bad ones get dropped, or try to beat the algorithm yourself. Real recorded answers from ten models.">
   <meta name="theme-color" content="#a255b7">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Umer Hashmi · projects">
   <meta property="og:title" content="Prompt A/B Platform · Umer Hashmi">
-  <meta property="og:description" content="Prompt experiments on live traffic with Thompson sampling and an always-valid test: run one in your browser on HELM&#x27;s recorded prompt-format ablations.">
+  <meta property="og:description" content="One AI model went from 12% right to 76% with different words. Race five prompts and watch traffic move to the best one, or try to beat the algorithm.">
   <meta property="og:url" content="https://umer-78.github.io/prompt-ab-platform/">
   <meta property="og:image" content="https://umer-78.github.io/prompt-ab-platform/og.jpg">
   <meta property="og:image:alt" content="Prompt A/B Platform: the live demo">
@@ -19,52 +19,91 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&family=Martian+Mono:wght@400;600&display=swap" id="fx-fonts">
   <link rel="stylesheet" href="kit.css">
-  <link rel="stylesheet" href="fx.css"><link rel="stylesheet" href="fx-world.css">
+  <link rel="stylesheet" href="fx.css"><link rel="stylesheet" href="fx-world.css"><link rel="stylesheet" href="fx-live.css"><link rel="stylesheet" href="page.css">
   <style>:root { --accent: #a21caf; --fx-2: #6366f1; --fx-3: #f59e0b; --on-accent: #fff; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --accent: #f0abfc; --on-accent: #0f0e0c; } }</style>
 <style id="fx-look">:root[data-look] { --font: 'Schibsted Grotesk', system-ui, -apple-system, "Segoe UI", sans-serif; --fx-display: 'Schibsted Grotesk', system-ui, sans-serif; --mono: 'Martian Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --fx-display-weight: 800; --fx-tracking: -0.035em; --fx-title-case: none; --fx-radius: 0px; --fx-hero-radius: 0px; --fx-control-radius: 0px; --accent: #a255b7; --accent-hover: #8f43a4; --accent-soft: #faecfe; --accent-glow: rgb(162 85 183 / 0.16); --on-accent: #ffffff; --fx-2: #1e9c79; --fx-3: #24b890; --bg: #fcf7fe; --bg-elevated: #fefdff; --surface: #fffeff; --surface-2: #f8f1fa; --surface-3: #f0e8f2; --border: #e3dae6; --border-strong: #cac0cd; --line: #e3dae6; }
 @media (prefers-color-scheme: dark) { :root[data-look]:not([data-theme="light"]) { --accent: #cc81e0; --accent-hover: #db98ee; --accent-soft: rgb(204 129 224 / 0.14); --accent-glow: rgb(204 129 224 / 0.2); --on-accent: #170d1a; --fx-2: #34cda1; --fx-3: #47daae; --bg: #140c16; --bg-elevated: #1a131c; --surface: #1e1621; --surface-2: #271e29; --surface-3: #312833; --border: #352d37; --border-strong: #473f49; --line: #352d37; } }
 :root[data-look][data-theme="dark"] { --accent: #cc81e0; --accent-hover: #db98ee; --accent-soft: rgb(204 129 224 / 0.14); --accent-glow: rgb(204 129 224 / 0.2); --on-accent: #170d1a; --fx-2: #34cda1; --fx-3: #47daae; --bg: #140c16; --bg-elevated: #1a131c; --surface: #1e1621; --surface-2: #271e29; --surface-3: #312833; --border: #352d37; --border-strong: #473f49; --line: #352d37; }</style>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.min.js" data-fx>
-<link rel="modulepreload" href="fx3d.js" data-fx>
+<link rel="modulepreload" href="vendor/motion.js">
 <link rel="canonical" href="https://umer-78.github.io/prompt-ab-platform/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23a255b7'/><text x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='system-ui,sans-serif' font-weight='700'>P</text></svg>">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Prompt A/B Platform · Umer Hashmi", "url": "https://umer-78.github.io/prompt-ab-platform/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any (runs in a web browser)", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Umer Hashmi", "url": "https://umer-78.github.io/"}, "description": "Prompt experiments on live traffic with Thompson sampling and an always-valid test: run one in your browser on HELM's recorded prompt-format ablations.", "image": "https://umer-78.github.io/prompt-ab-platform/og.jpg", "sameAs": "https://github.com/umer-78/prompt-ab-platform"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Prompt A/B Platform · Umer Hashmi", "url": "https://umer-78.github.io/prompt-ab-platform/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any (runs in a web browser)", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Umer Hashmi", "url": "https://umer-78.github.io/"}, "description": "The same AI model went from 12% right to 76% with different words around the question. Race five prompts on live traffic, watch the bad ones get dropped, or try to beat the algorithm yourself. Real recorded answers from ten models.", "image": "https://umer-78.github.io/prompt-ab-platform/og.jpg", "sameAs": "https://github.com/umer-78/prompt-ab-platform"}</script>
 </head>
 <body>
   <div class="wrap">
     <nav class="fx-nav" aria-label="On this page"><a class="fx-home" href="https://umer-78.github.io/">← All projects</a><a class="fx-gh" href="https://github.com/umer-78/prompt-ab-platform">GitHub</a></nav>
     <header class="fx-hero">
-      <span class="fx-eyebrow">LLM engineering · Python</span>
+      <span class="fx-eyebrow">Same model, same question, different words</span>
       <h1>Prompt A/B Platform</h1>
-      <p class="lede">Prompt changes are product changes, so they should be tested like them: several prompts share live traffic, traffic shifts toward the better ones while the test runs, and a prompt is dropped only when an always-valid test shows it is worse. Below you can run an experiment on 30 real ones: ten open models, three tasks, and the prompt formats HELM Classic recorded for each.</p>
-      <div class="links"><a class="btn primary" href="#run">Run an experiment</a><a class="btn" href="https://github.com/umer-78/prompt-ab-platform">Code and method</a></div>
-      <div class="fx-tags"><div><span>python</span><span>llm</span><span>prompts</span><span>ab-testing</span><span>bandits</span><span>statistics</span></div></div>
+      <p class="lede">Swap "Passage" and "Answer" for "Input" and "Output", and one model went from 12% right to 76%. This tests prompts on live traffic and moves people to the best one as it learns.</p>
+      <div class="fx-live" role="group" aria-label="Run an experiment">
+        <div class="fx-live-stats">
+          <div id="hBest"><b>20%</b><span>of traffic on the best prompt</span></div>
+          <div id="hLost"><b>0</b><span id="hLostNote">answers lost while learning</span></div>
+          <div id="hSeen"><b>0</b><span>requests</span></div>
+        </div>
+        <div class="fx-live-acts" id="stories"></div>
+        <p class="fx-live-note" id="say" aria-live="polite">Loading the recorded answers…</p>
+      </div>
     </header>
     <main>
-      <section class="kpis" id="kpis"></section>
-      <section class="card">
-        <h2>How much the prompt format matters</h2>
-        <p class="sub">The same model on the same questions, with only the prompt's wording and layout changed. Highlighted rows: the best format beats HELM's default by two points or more.</p>
+      <section class="card" id="race" data-nav="The race" data-fx-noreset>
+        <h2>Watch the traffic move</h2>
+        <p class="sub">An even split learns fastest. The smart split, called Thompson sampling, sends more people to a prompt the likelier it is to be the best, so fewer get a bad answer on the way.</p>
+        <div class="controls"><label for="exp">Model and task</label><select id="exp"></select><label>Share traffic</label><div id="alloc"></div><button type="button" class="fx-act" id="again">Run it again</button></div>
+        <div id="share"></div>
+        <div id="shareKey"></div>
+        <div class="cards" id="cards"></div>
+        <ul class="log" id="log"></ul>
+      </section>
+
+      <section class="card" id="game" data-nav="Beat it" data-fx-noreset>
+        <h2>Can you beat the algorithm?</h2>
+        <p class="sub">Five prompts, names hidden. You have 600 requests to hand out, 20 at a time. Each press shows how many answers came back right. Find the best prompt without wasting requests on the bad ones.</p>
+        <div class="slots" id="slots"></div>
+        <div class="controls"><b id="gameLeft"></b><button type="button" class="fx-act" id="gameNew">New round</button></div>
+        <div id="gameEnd" aria-live="polite"></div>
+      </section>
+
+      <section class="card" id="matters" data-nav="Do words matter?">
+        <h2>How much do the words matter?</h2>
+        <p class="sub">Each dot is one way of writing the same request, scored on 1,000 questions. The wider the spread, the more the wording decided. Press a row to race its prompts.</p>
         <div class="controls"><label>Task</label><div id="task"></div></div>
         <div id="spread"></div>
       </section>
-      <section class="card" id="run">
-        <h2>Run an experiment</h2>
-        <p class="sub">Up to 20,000 requests. Every 50, the platform updates each prompt's posterior and checks every pair; a prompt is dropped once it is worse than another by more than a point with always-valid evidence. With one prompt left the experiment is decided; at the horizon the best survivor serves. Each request's score is drawn from that prompt's recorded scores.</p>
-        <div class="controls"><label for="exp">Experiment</label><select id="exp" data-fx-step></select></div>
-        <div class="controls"><label>Allocation</label><div id="alloc"></div><button class="btn primary" id="again" type="button">Run again</button></div>
-        <h3 class="small muted" style="margin:6px 0 4px">Share of traffic per prompt (last 500 requests)</h3>
-        <div id="share"></div>
-        <div id="shareKey"></div>
-        <div class="readout" id="out"></div>
-        <div id="variants" style="margin-top:14px"></div>
+
+      <section class="card split" id="versions" data-nav="Versions">
+        <h2>Every prompt gets a version</h2>
+        <p class="sub">The version is a hash of the text, so a result always names the exact words that ran. Change one character and it changes.</p>
+        <div class="tool">
+          <label for="tpl">Template</label><textarea id="tpl" class="text" rows="3" spellcheck="false">Review: $text
+Sentiment:</textarea>
+          <label for="val">$text</label><input id="val" class="text" value="A slow start, but I left smiling." autocomplete="off">
+          <div class="ver"><span>Version</span><b id="ver"></b></div>
+          <pre class="box" id="rendered"></pre>
+        </div>
       </section>
-      <div class="grid2">
-        <section class="card"><h2>Across 30 experiments × 20 replays</h2><p class="sub">Shortfall: score lost against the best prompt per 1,000 requests, the chosen prompt serving once the test ends.</p><div id="strategies"></div></section>
-        <section class="card"><h2>Identical prompts (A/A)</h2><p class="sub">Every variant replaced by the default's answers, no tolerance: any drop is a false alarm. Target: under 5%.</p><div id="aa"></div></section>
-      </div>
+
+      <section class="card" id="bench" data-nav="Results">
+        <h2>Thirty experiments, twenty runs each</h2>
+        <p class="sub">Ten models on three tasks, 20,000 requests a run. Losses are against someone who knew the best prompt from the start.</p>
+        <div id="strats"></div>
+        <p class="small muted" id="aaSay"></p>
+      </section>
+
+      <section class="card" id="how" data-nav="How it works">
+        <h2>How it works</h2>
+        <ol class="how">
+          <li><h3>Name the prompts</h3><p>Each variant is a template with a hash for a version. The first one is what you run today.</p><a href="https://github.com/umer-78/prompt-ab-platform/blob/main/promptab/experiment.py">promptab/experiment.py</a></li>
+          <li><h3>Share out the traffic</h3><p>Your app asks which prompt to use for each request: an even share, or one weighted by its chance of being best.</p><a href="https://github.com/umer-78/prompt-ab-platform/blob/main/promptab/server.py">promptab/server.py</a></li>
+          <li><h3>Report the score</h3><p>Send back how the answer went, from 0 to 1. A thumbs up, a grader or an exact match all work.</p><a href="https://github.com/umer-78/prompt-ab-platform/blob/main/promptab/server.py">promptab/server.py</a></li>
+          <li><h3>Drop the losers</h3><p>A test that stays honest however often it is checked removes a prompt once it is worse by more than a point.</p><a href="https://github.com/umer-78/prompt-ab-platform/blob/main/promptab/experiment.py">promptab/experiment.py</a></li>
+        </ol>
+        <ul class="stack" aria-label="Built with"><li>Python</li><li>NumPy</li><li>SciPy</li><li>Thompson sampling</li></ul>
+        <p class="small muted">The answers were recorded earlier: HELM Classic asked ten open models from 2022 the same questions in up to six formats. A race here draws from those scores. Live feedback is noisier and arrives later, which slows every strategy.</p>
+      </section>
     </main>
-    <footer>Built by <a href="https://github.com/umer-78">Umer Hashmi</a> · Scores from <a href="https://crfm.stanford.edu/helm/classic/">HELM Classic</a> v0.3.0 prompt ablations (Stanford CRFM), downloaded at run time; this page holds only each prompt's score distribution · Test: mixture likelihood ratio after Johari et al. (2017) · <a href="data.json" download>Download the data behind this page</a></footer>
+    <footer>Built by <a href="https://github.com/umer-78">Umer Hashmi</a> · Scores from <a href="https://crfm.stanford.edu/helm/classic/">HELM Classic</a> (Stanford CRFM) · <a href="data.json" download>Download the data</a></footer>
   </div>
   <script type="module" src="app.js"></script>
   <script type="module" src="fx.js"></script>
