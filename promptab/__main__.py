@@ -1,10 +1,11 @@
 """python -m promptab replay EXPERIMENT [--allocation thompson] [--seed N]   one experiment, with its log
 python -m promptab bench [--runs N]                                     all experiments, written to results/
-python -m promptab serve CONFIG [--port P]                              the HTTP API"""
+python -m promptab demo                                                 the live page's data, from results/
+python -m promptab serve CONFIG [--port P] [--state FILE]               the HTTP API"""
 import argparse
 import sys
 
-from . import data
+from . import data, demo
 from .replay import bench, matrix, replay
 from .server import load, make_server
 
@@ -22,12 +23,16 @@ def main(argv=None):
     s.add_argument("config")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8000)
+    s.add_argument("--state", help="a file the experiments survive a restart in")
+    sub.add_parser("demo")
     args = ap.parse_args(argv)
 
     if args.cmd == "bench":
         print(bench(args.runs))
+    elif args.cmd == "demo":
+        demo.build()
     elif args.cmd == "serve":
-        server = make_server(load(args.config), args.host, args.port)
+        server = make_server(load(args.config), args.host, args.port, args.state)
         print(f"serving on http://{args.host}:{server.server_address[1]}")
         server.serve_forever()
     else:
