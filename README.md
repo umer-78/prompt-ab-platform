@@ -4,18 +4,40 @@
 
 [![Prompt A/B Platform: the live demo](.github/preview.jpg)](https://umer-78.github.io/prompt-ab-platform/)
 
-**Live demo:** https://umer-78.github.io/prompt-ab-platform/ (run a prompt experiment in your browser, Thompson sampling or an even split)
+**Live demo:** https://umer-78.github.io/prompt-ab-platform/. Race five wordings of the same request on live traffic, or try to beat the algorithm.
 
-A/B/n testing for prompts on live traffic:
+The words around a question can matter more than the model. Swapping `Passage: … Answer:` for `Input: … Output:` took one model from 12% right to 76% on the same questions. Nobody can guess that in advance, so this tests prompts on real requests and stops using the bad ones while the test is still running.
 
-- Prompt versions are identified by a hash of their text.
-- Traffic is allocated equally (uniform) or adaptively (Thompson sampling).
-- An always-valid test drops losing prompts while the experiment runs.
-- An HTTP API assigns each request its prompt and collects its score.
+- **It shares out the requests** between your prompts, either evenly or by "Thompson sampling", which sends more people to the prompt that is doing better so far.
+- **It drops a losing prompt** as soon as the evidence is strong enough. You may check at any moment without raising the chance of a false alarm (an "always-valid" test).
+- **It remembers.** Each prompt is named by a hash of its text, and a restart carries on where it stopped.
+- **Your app talks to it over HTTP:** ask which prompt to use, then report how the answer went.
 
-It was measured on real recorded answers: HELM Classic's prompt ablations, where ten open models answered the same questions under up to six prompt formats.
+It was measured on real recorded answers from [HELM Classic](https://crfm.stanford.edu/helm/classic/), Stanford's public benchmark, which asked ten open models the same questions in up to six wordings.
+
+## The live page
+
+[The page](https://umer-78.github.io/prompt-ab-platform/) replays any of the 30 experiments in your browser. Watch traffic move to the better prompts and the bad ones get dropped, switch between an even split and Thompson sampling, or play a round against the algorithm: five hidden prompts, 600 requests, find the best one.
+
+| The race | On a phone |
+|---|---|
+| ![Share of traffic per prompt over time, with each prompt's words and score](docs/screens/race.jpg) | <img src="docs/screens/phone.jpg" width="250" alt="Requests falling into five prompts, on a phone"> |
+
+[`docs/experiment-core.js`](docs/experiment-core.js) is a port of `promptab/experiment.py`. [`tests/test_browser_experiment.py`](tests/test_browser_experiment.py) checks it against the Python: the same prompt versions, the same evidence, the same drops at the same request when fed the same scores, and Thompson sampling that sends the same shares to each prompt.
+
+The page is plain HTML and ES modules with no build step. Animation is [Motion](https://motion.dev) and the scene is [three.js](https://threejs.org), both served from [`docs/vendor`](docs/vendor).
 
 ## Results
+
+The five wordings, as the page and the commands name them:
+
+| In the commands | On the page | What the model sees around the question |
+|---|---|---|
+| `default` | Passage / Answer | `Passage: …` then `Answer:` (`Sentiment:` for film reviews, no `Passage:` for open questions) |
+| `expert` | Expert intro | the same, after "I am an expert AI assistant who is here to help you with the following." |
+| `i_o` | I / O | `I: …` then `O:` |
+| `input_output` | Input / Output | `Input: …` then `Output:` |
+| `html` | Tags | `<input>…</input>` then `<output>` |
 
 `python -m promptab bench`: 30 experiments (10 models × 3 tasks), each replayed 20 times over 20,000 requests. Once an experiment ends, the prompt it chose serves the rest of the requests.
 
@@ -27,7 +49,7 @@ It was measured on real recorded answers: HELM Classic's prompt ablations, where
 | civil_comments (toxicity) | 10 | 6 | 2.5 | 63.8 |
 | natural_qa (F1) | 10 | 2 | 0.1 | 2.6 |
 
-- The largest gain is GPT-J 6B on civil_comments. It goes from 12.4% with HELM's `Passage:/Answer:` labels to 76.2% with `Input:/Output:`.
+- The largest gain is GPT-J 6B on civil_comments. It goes from 12.4% with HELM's `Passage:` and `Answer:` labels to 76.2% with `Input:` and `Output:`.
 - The `<input>/<output>` tag format scores near zero for most models because answers come back as `Positive</output>`, which the exact-match scorer rejects. A format change that breaks answer parsing is exactly what an experiment should catch quickly.
 
 **Running the experiment.** "Shortfall" is the score lost compared with serving the best prompt all along, per 1,000 requests. For a 0/1 score, that is wrong answers.
@@ -54,6 +76,7 @@ Both stay under the 5% bound. Full tables are in `results/bench.md` and `results
 
 **Limits.**
 
+- One server runs an experiment. With `--state` it saves after every check (50 scores), so a crash loses at most 49 scores. Two servers would count separately. An experiment whose prompts you edit starts again, because its old scores belong to other text.
 - These are 2022-era models, and the formats are small wording changes.
 - The questions are benchmark items drawn uniformly, and each score is known exactly. Live feedback is noisier and arrives later, which slows every strategy.
 
@@ -73,7 +96,8 @@ Both stay under the 5% bound. Full tables are in `results/bench.md` and `results
 
 ```bash
 pip install -e '.[dev]'
-python -m promptab serve examples/experiments.yaml
+pytest -q --cov=promptab   # 20 tests: the statistics, restarts, the server, the bench and the page's port
+python -m promptab serve examples/experiments.yaml --state state.json
 ```
 
 ```bash
@@ -94,17 +118,17 @@ python -m promptab replay gpt-j-6b/civil_comments
 #   request    350: decided: input_output
 ```
 
-Rebuild the live demo's data (each prompt's score distribution per experiment) with `python -m promptab.demo`.
+Rebuild the live demo's data (each prompt's score distribution per experiment) with `python -m promptab demo`. The page has its own test in a real browser: `npm install --no-save puppeteer-core@24 axe-core@4 && node tests/page.mjs`.
 
 HELM's public results are downloaded on first use into `~/.cache/promptab` (about 10 MB); nothing is committed.
 
 ## Layout
 
 - `promptab/experiment.py`: prompts, allocation, the always-valid test and dropping.
-- `promptab/server.py`: the HTTP API and YAML config (standard library only).
+- `promptab/server.py`: the HTTP API, the YAML config and the state file (standard library only).
 - `promptab/replay.py`: replays against HELM's recorded answers, and the bench.
-- `promptab/data.py`: the prompt-ablation runs.
+- `promptab/data.py`: the recorded answers for each wording.
 
 ## Licence
 
-MIT licence (see [LICENSE](LICENSE)). The data it evaluates (HELM Classic's prompt ablations) keeps its own licence and is downloaded when you run it.
+MIT licence (see [LICENSE](LICENSE)). The recorded answers (HELM Classic's prompt experiments) keeps its own licence and is downloaded when you run it.
